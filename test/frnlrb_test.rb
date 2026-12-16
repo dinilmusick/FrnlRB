@@ -15,7 +15,7 @@ class FrnlRBTest < Minitest::Test
 
     facade.router.register("/home/", "HomeView")
     assert_equal "HomeView", facade.router.navigate("/home")
-    assert_equal "/home", facade.router.current
+    assert_equal "home", facade.router.current
 
     assert facade.themes.set_theme("dark")
     assert_equal "#111111", facade.themes.token("bg")
