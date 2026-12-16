@@ -12,25 +12,15 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-      - name: Install sibling ULTRST-Armada Ruby gems
+      - name: Install upstream Ruby gems
         run: |
           mkdir -p ../.deps
-          for repo in GutRB KrnlRB FrnlRB KloksRB FloksRB; do
-            if [ "$repo" != "${GITHUB_REPOSITORY##*/}" ]; then
-              git clone --depth 1 "https://github.com/dinilmusick/${repo}.git" "../.deps/${repo}"
-              (cd "../.deps/${repo}" && gem build *.gemspec && gem install --local *.gem --no-document)
-            fi
+          for repo in GutRB KrnlRB; do
+            git clone --depth 1 "https://github.com/dinilmusick/${repo}.git" "../.deps/${repo}"
+            (cd "../.deps/${repo}" && gem build *.gemspec && gem install --local *.gem --no-document)
           done
+      - name: Run Ruby tests
+        run: |
           gem build *.gemspec
           gem install --local *.gem --no-document
-      - name: Run tests
-        run: |
-          if [ -d spec ]; then
-            gem install rspec --no-document && rspec
-          elif [ -d test ]; then
-            for f in test/**/*_test.rb test/*_test.rb; do
-              [ -f "$f" ] && ruby -Ilib:test "$f"
-            done
-          else
-            ruby -Ilib -e 'Dir.glob("lib/**/*.rb").each { |f| require File.expand_path(f) }'
-          fi
+          for t in test/*_test.rb; do ruby -I../.deps/GutRB/lib:../.deps/KrnlRB/lib:lib "$t"; done
