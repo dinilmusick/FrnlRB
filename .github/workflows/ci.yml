@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install sibling ULTRST-Armada Ruby gems
+        run: |
+          mkdir -p ../.deps
+          for repo in GutRB KrnlRB FrnlRB KloksRB FloksRB; do
+            if [ "$repo" != "${GITHUB_REPOSITORY##*/}" ]; then
+              git clone --depth 1 "https://github.com/dinilmusick/${repo}.git" "../.deps/${repo}"
+              (cd "../.deps/${repo}" && gem build *.gemspec && gem install --local *.gem --no-document)
+            fi
+          done
+          gem build *.gemspec
+          gem install --local *.gem --no-document
+      - name: Run tests
+        run: |
+          if [ -d spec ]; then
+            gem install rspec --no-document && rspec
+          elif [ -d test ]; then
+            for f in test/**/*_test.rb test/*_test.rb; do
+              [ -f "$f" ] && ruby -Ilib:test "$f"
+            done
+          else
+            ruby -Ilib -e 'Dir.glob("lib/**/*.rb").each { |f| require File.expand_path(f) }'
+          fi
