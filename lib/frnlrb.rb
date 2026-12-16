@@ -12,7 +12,7 @@ module FrnlRB
     end
 
     def valid?
-      !GutRB.blank?(role) && !GutRB.blank?(label) && %w[off polite assertive].include?(live)
+      !GutRB::StringConcepts.blank?(role) && !GutRB::StringConcepts.blank?(label) && %w[off polite assertive].include?(live)
     end
   end
 
@@ -75,11 +75,11 @@ module FrnlRB
     end
 
     def register(path, target)
-      @routes[GutRB.normalize_storage_path(path)] = target
+      @routes[GutRB::UrlConcepts.normalize_storage_path(path)] = target
     end
 
     def navigate(path)
-      norm = GutRB.normalize_storage_path(path)
+      norm = GutRB::UrlConcepts.normalize_storage_path(path)
       return nil unless @routes.key?(norm)
 
       @history << norm
@@ -124,9 +124,9 @@ module FrnlRB
     def validate_field(value, rules = {})
       errs = []
       s = value.nil? ? "" : value.to_s
-      errs << "required" if rules[:required] && GutRB.blank?(s)
+      errs << "required" if rules[:required] && GutRB::StringConcepts.blank?(s)
       errs << "min_length" if rules[:min_length] && s.length < rules[:min_length].to_i
-      errs << "email" if rules[:email] && !GutRB.blank?(s) && !GutRB.email?(s)
+      errs << "email" if rules[:email] && !GutRB::StringConcepts.blank?(s) && !GutRB::StringConcepts.email?(s)
       errs
     end
   end
